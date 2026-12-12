@@ -6,10 +6,13 @@ ifeq ($(TAG),)
 	TAG := $(shell git rev-parse --short --verify HEAD)
 endif
 
+PUSH ?= true
+PLATFORMS ?= linux/arm64,linux/amd64
+
 define docker_build_and_push
 	docker buildx build \
-		--push \
-		--platform linux/arm64,linux/amd64 \
+		$(if $(filter true,$(PUSH)),--push) \
+		--platform $(or $3,$(PLATFORMS)) \
 		-t "schickling/$1:$(if $2,$2,$(TAG))" \
 		./$1
 endef
@@ -34,11 +37,7 @@ hugin: ## Build hugin image
 
 .PHONY: jekyll # (This image is not compatible with arm architecture)
 jekyll: ## Build jekyll image
-	docker buildx build \
-		--push \
-		--platform linux/amd64 \
-		-t "schickling/$1" \
-		./$1
+	$(call docker_build_and_push,jekyll,latest,linux/amd64)
 
 .PHONY: latex
 latex: ## Build latex image
