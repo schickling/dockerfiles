@@ -28,7 +28,7 @@ jobs:
 
       - name: Build Docker images
         if: github.event_name == 'pull_request'
-        run: make all TAG=ci PUSH=false
+        run: make -k all TAG=ci PUSH=false
 
       - name: Login to Docker Hub
         if: github.event_name == 'push'
